@@ -3,7 +3,7 @@
 
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; }
-body { background: #666; font-family: 'Noto Sans', sans-serif; color: #fff; }
+body { position: fixed; inset: 0; background: #666; font-family: 'Noto Sans', sans-serif; color: #fff; }
 body.dark { background: #000; }
 button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
 button { cursor: pointer; }

@@ -13,12 +13,12 @@
     if (name !== 'battle') { Battle.stop(); $('comm').classList.remove('on'); }
   }
   function fit() {
-    const k = Math.min(innerWidth / 1280, innerHeight / 960);
+    const k = Math.min(document.body.clientWidth / 1280, document.body.clientHeight / 960);
     $('stage').style.transform = `scale(${k}) translate(-50%,-50%)`;
     Battle.resize(k);
     document.documentElement.style.setProperty('--k', k);
   }
-  addEventListener('resize', fit);
+  addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
 
   /* ---------- som ---------- */
   const sfx = Sound.play;

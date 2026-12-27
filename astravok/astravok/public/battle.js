@@ -6,6 +6,20 @@ const Battle = (() => {
   let sel = null, step = 'pick', dest = null, slot = -1, mouse = { x: 640, y: 480 }, sent = false;
   let tl = null, t0 = 0, played = null, bg = null, scale = 1, raf = 0;
 
+  /* Cada jogador vê a própria frota no alto, à esquerda. O mapa do servidor é um só, então para
+     o lado 1 tudo que chega e tudo que sai é girado 180 graus aqui (e em nenhum outro lugar). */
+  const flipXY = (o, x, y) => { if (typeof o[x] === 'number') o[x] = R.W - o[x]; if (typeof o[y] === 'number') o[y] = R.H - o[y]; };
+  function flipShip(s) { const o = { ...s }; flipXY(o, 'x', 'y'); if (o.a !== undefined) o.a += Math.PI; return o; }
+  function flipOrders(all) { const out = {}; for (const k in all) { const o = out[k] = { ...all[k] }; flipXY(o, 'x', 'y'); flipXY(o, 'tx', 'ty'); } return out; }
+  function flipTimeline(t) {
+    return { ...t,
+      ships: t.ships.map(k => { const o = { ...k }; flipXY(o, 'sx', 'sy'); flipXY(o, 'ex', 'ey'); o.a0 += Math.PI; if (o.a !== undefined) o.a += Math.PI; return o; }),
+      shots: t.shots.map(k => { const o = { ...k, dx: -k.dx, dy: -k.dy }; flipXY(o, 'sx', 'sy'); return o; }),
+      hits: t.hits.map(k => { const o = { ...k }; flipXY(o, 'x', 'y'); return o; }), booms: t.booms.map(k => { const o = { ...k }; flipXY(o, 'x', 'y'); return o; }) };
+  }
+  const sendOrders = final => api.send({ t: 'orders', round, orders: side ? flipOrders(orders) : orders, final });
+  let names = ['', ''], touch = 1; // touch: folga extra para o dedo em telas pequenas
+
   const color = s => Art.PAL[races[s]];
   const mine = () => ships.filter(s => s.side === side && s.alive);
   const done = s => orders[s.id] !== undefined;
@@ -41,6 +55,7 @@ const Battle = (() => {
     ball(500, 168, 27, () => { g.fillStyle = '#8f9a94'; g.fillRect(470, 138, 60, 60); g.fillStyle = '#6f7a75'; for (const [x, y, k] of [[492, 160, 6], [508, 176, 4], [488, 180, 3], [506, 154, 3]]) { g.beginPath(); g.arc(x, y, k, 0, TAU); g.fill(); } });
   }
   function resize(k) {
+    touch = matchMedia('(pointer: coarse)').matches ? Math.max(1, 0.6 / k) : 1;
     scale = Math.min(3, k * (window.devicePixelRatio || 1));
     canvas.width = Math.round(R.W * scale); canvas.height = Math.round(R.H * scale); buildBg();
   }
@@ -102,6 +117,10 @@ const Battle = (() => {
     return out;
   }
   function drawPlan() {
+    if (round === 1) { // no começo, deixa claro qual frota é de quem
+      c.font = '30px "Squada One"'; c.fillStyle = color(side).uiText; c.textAlign = 'left'; c.fillText('Sua frota', 318, 110);
+      c.fillStyle = color(1 - side).uiText; c.textAlign = 'right'; c.fillText(names[1 - side], R.W - 318, R.H - 90);
+    }
     const col = color(side), ui = col.uiText;
     if (sel && step === 'move') { c.save(); c.globalAlpha = 0.22; c.fillStyle = col.ui; c.beginPath(); c.arc(sel.x, sel.y, R.reach(sel), 0, TAU); c.fill(); c.restore(); }
     if (sel && step === 'aim') {
@@ -217,7 +236,7 @@ const Battle = (() => {
   }
   function commit(o) {
     orders[sel.id] = o; sel = null; step = 'pick'; api.sfx('ok');
-    api.send({ t: 'orders', round, orders });
+    sendOrders(false);
     if (mine().every(done)) menuOpen(true);
     guide();
   }
@@ -236,7 +255,7 @@ const Battle = (() => {
     if ($('turnMenu').classList.contains('on')) return menuOpen(false);
     const m = mouse;
     if (step === 'gear') {
-      const b = buttons().find(q => near(q, m.x, m.y, 26));
+      const b = buttons().filter(q => near(q, m.x, m.y, 26 * touch)).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
       if (b) {
         if (b.slot >= 0 && sel.cd[b.slot]) return api.sfx('no');
         slot = b.slot;
@@ -246,9 +265,10 @@ const Battle = (() => {
     }
     if (step === 'move') { dest = R.clampDest(sel, m.x, m.y); step = 'gear'; api.sfx('click'); return guide(); }
     if (step === 'aim') { const a = R.clampAim(sel, m.x, m.y); return commit({ x: dest.x, y: dest.y, slot, tx: a.x, ty: a.y }); }
-    const hits = mine().filter(s => near(s, m.x, m.y, 36)).sort((a, b) => done(a) - done(b) || Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y));
+    const hits = mine().filter(s => near(s, m.x, m.y, 36 * touch)).sort((a, b) => done(a) - done(b) || Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y));
     if (hits.length) select(hits[0]);
     else if (step === 'gear') { step = 'move'; guide(); }
+    else if (ships.some(s => s.side !== side && s.alive && !s.hidden && near(s, m.x, m.y, 36))) hint('Essa nave é de ' + names[1 - side] + '. As suas são as que têm o círculo piscando.');
   });
   document.addEventListener('keydown', e => {
     if (mode !== 'plan' || sent || e.target.tagName === 'INPUT') return;
@@ -258,15 +278,25 @@ const Battle = (() => {
   });
   $('openMenu').onclick = () => { if (mode === 'plan' && !sent) menuOpen(!$('turnMenu').classList.contains('on')); };
   $('mBack').onclick = () => menuOpen(false);
-  $('mEnd').onclick = () => { sel = null; step = 'pick'; sent = true; menuOpen(false); $('openMenu').classList.remove('go'); api.sfx('ok'); api.send({ t: 'orders', round, orders, final: true }); guide(); };
+  $('mEnd').onclick = () => { sel = null; step = 'pick'; sent = true; menuOpen(false); $('openMenu').classList.remove('go'); api.sfx('ok'); sendOrders(true); guide(); };
   $('mChat').onclick = () => { menuOpen(false); api.openComm(); };
   $('mQuit').onclick = () => { const b = $('mQuit'); if (b.dataset.sure) { api.send({ t: 'surrender' }); menuOpen(false); } b.dataset.sure = '1'; b.firstChild.textContent = 'Confirmar rendição'; setTimeout(() => { delete b.dataset.sure; b.firstChild.textContent = 'Render-se'; }, 3500); };
 
   function base(m) { side = m.side; races = m.races; round = m.round; $('roundNo').textContent = 'rodada ' + round + ' de ' + R.ROUNDS; menuOpen(false); if (!raf) raf = requestAnimationFrame(frame); }
   return {
     init(a) { api = a; }, resize,
-    plan(m) { base(m); mode = 'plan'; ships = m.ships; orders = {}; for (const s of mine()) if (m.orders && m.orders[s.id]) orders[s.id] = m.orders[s.id]; sel = null; step = 'pick'; sent = m.final; guide(); },
-    exec(m) { base(m); mode = 'exec'; tl = m.tl; played = new Set(); t0 = performance.now() - m.skip; sel = null; $('openMenu').classList.remove('go'); hint(''); },
+    plan(m) {
+      // mesma rodada outra vez = a conexão caiu e voltou: mantém o que o jogador já estava fazendo
+      const again = mode === 'plan' && round === m.round && side === m.side && !m.final, keep = orders;
+      names = m.names; base(m); mode = 'plan';
+      ships = side ? m.ships.map(flipShip) : m.ships;
+      const got = side ? flipOrders(m.orders || {}) : { ...m.orders };
+      orders = {}; for (const s of mine()) { const o = again && keep[s.id] || got[s.id]; if (o) orders[s.id] = o; }
+      sent = m.final;
+      if (again) { if (sel) sel = ships.find(s => s.id === sel.id); sendOrders(false); } else { sel = null; step = 'pick'; }
+      guide();
+    },
+    exec(m) { base(m); mode = 'exec'; names = m.names; tl = side ? flipTimeline(m.tl) : m.tl; played = new Set(); t0 = performance.now() - m.skip; sel = null; $('openMenu').classList.remove('go'); hint(''); },
     foeReady() { if (!sent) api.toast('O adversário já finalizou o turno.'); },
     stop() { mode = 'idle'; cancelAnimationFrame(raf); raf = 0; menuOpen(false); },
     get planning() { return mode === 'plan'; },
