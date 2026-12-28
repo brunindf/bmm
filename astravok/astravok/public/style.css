@@ -1,0 +1,232 @@
+@font-face { font-family: 'Squada One'; src: url(fonts/squada-one-latin-400-normal.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Noto Sans'; src: url(fonts/noto-sans-latin-400-normal.woff2) format('woff2'); }
+
+:root { --acc: #1f6bff; --txt: #7db4ff; --panel: #4d5a8c; --ink: #fff; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { position: fixed; inset: 0; background: #050a14; font-family: 'Noto Sans', sans-serif; color: #fff; }
+body.dark { background: #000; }
+button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 960px; transform-origin: 0 0; user-select: none; pointer-events: none; } #stage > * { pointer-events: auto; }
+#back { position: fixed; inset: 0; width: 100%; height: 100%; display: block; } body.dark #back { display: none; }
+.screen { position: absolute; inset: 0; display: none; }
+.screen.on { display: block; }
+
+.screen > *, .screen form > * { position: absolute; }
+
+/* moldura metálica das telas */
+.frame { background: #030812e8; border: 6px solid #1b3a66; box-shadow: inset 0 0 0 9px #0a1830, inset 0 0 0 13px #1b3a66; padding: 13px; }
+
+/* botões com canto cortado */
+.cut { --h: 62px; height: var(--h); background: #3f8dff; font: 36px/1 'Squada One', sans-serif; color: #fff; isolation: isolate; }
+.cut::before, .cut::after { content: ''; position: absolute; z-index: -1; }
+.cut::before { background: #071226; } .cut::after { background: linear-gradient(135deg, #17407f, #0a1730); }
+.cut.tr { clip-path: polygon(0 0, calc(100% - var(--h)) 0, 100% 100%, 0 100%); padding-right: 44px; }
+.cut.tr::before { inset: 6px 14.500px 6px 6px; clip-path: polygon(0 0, calc(100% - 50px) 0, 100% 100%, 0 100%); }
+.cut.tr::after { inset: 11px 26.500px 11px 11px; clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 100%, 0 100%); }
+.cut.bl { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--h) 100%); padding-left: 44px; }
+.cut.bl::before { inset: 6px 6px 6px 14.500px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50px 100%); }
+.cut.bl::after { inset: 11px 11px 11px 26.500px; clip-path: polygon(0 0, 100% 0, 100% 100%, 40px 100%); }
+button.cut:hover:not(:disabled), button.cut:focus-visible { color: #fff; }
+button.cut:hover:not(:disabled)::after, button.cut:focus-visible::after { background: linear-gradient(135deg, #2f73d9, #17407f); }
+button.cut:disabled { background: #33507a; color: #7f95b5; }
+.cut.label { display: flex; align-items: center; justify-content: center; }
+.side { width: 48px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font: 44px/48px 'Squada One'; color: #5f9dff; }
+
+/* menu principal: fora do palco, ocupa a janela toda e tem medidas próprias */
+#home { position: fixed; container-type: size; user-select: none; } #home.on { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 5vh, 54px); padding-bottom: 4vh; } #home > * { position: relative; }
+#logo { width: min(82cqw, 960px, 118cqh); filter: drop-shadow(0 0 26px #2f7bff99); }
+#menu { display: flex; flex-direction: column; gap: clamp(8px, 1.9cqh, 18px); width: clamp(290px, 34cqw, 500px); }
+#menu button { --b: #2f8bff; position: relative; isolation: isolate; height: clamp(44px, 7.4cqh, 68px); background: var(--b); color: #fff; font: clamp(20px, min(4.1cqh, 5.6cqw), 38px)/1 'Squada One'; white-space: nowrap; clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%); }
+#menu button::before, #menu button::after { content: ''; position: absolute; inset: 3px; z-index: -1; clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%); } #menu button::before { background: #050b18; } #menu button::after { background: linear-gradient(90deg, transparent, var(--b), transparent); opacity: .4; transition: opacity .18s; }
+#menu button:focus-visible { transform: scale(1.045); outline: none; } #menu button:focus-visible::after { opacity: .95; }
+@media (hover: hover) { #menu button:hover { transform: scale(1.045); } #menu button:hover::after { opacity: .95; } }
+#menu #btnBattle { --b: #ff9500; } #menu #btnTutorial { --b: #4bd23c; } #menu #btnStory { --b: #ff4a3a; } #menu #btnNews { --b: #a86bff; }
+@media (max-height: 480px) and (min-width: 520px) { #menu { display: grid; grid-template-columns: 1fr 1fr; width: min(74cqw, 600px); } #menu #btnBattle { grid-column: 1 / 3; } } /* celular deitado */
+#home > #version { position: absolute; right: 14px; bottom: 10px; font-size: 14px; color: #9db4d0; }
+
+/* tutorial */
+h1 { font: 60px/1 'Squada One'; }
+.text { font-size: 23px; line-height: 1.55; margin-top: 16px; }
+.text p { margin-bottom: 10px; } .text dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 18px; margin-top: 18px; } .text dt { color: #b5b5b5; } .text dd { margin: 0; }
+#tutBox { padding: 34px 40px; }
+#tutArt { display: grid; place-items: center; }
+#tutArt > svg { width: 236px; height: 236px; } #tutArt > svg.small { width: 130px; height: 130px; border: 5px solid #fff; }
+#tutArt .four { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #tutArt .four svg { width: 120px; height: 120px; }
+#tutCount { left: 76px; top: 740px; width: 304px; text-align: center; font-size: 20px; color: #cfcfcf; }
+
+/* apelido */
+.frame input { width: 100%; height: 100%; font-size: 30px; padding: 0 14px; user-select: text; }
+.frame input:focus-visible { outline: none; } .frame:has(input:focus-visible) { border-color: #3f8dff; }
+#nickError { left: 310px; top: 492px; width: 440px; font-size: 21px; color: #fff; }
+
+/* sala */
+.scroll { height: 100%; overflow-y: auto; scrollbar-color: #3f6fb0 #0a1830; padding: 8px 10px; }
+#users button { display: block; width: 100%; text-align: left; font-size: 23px; line-height: 1.35; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#users .bot { color: #ff0; } #users .me { color: #9a9a9a; } #users .busy { color: #8d8d8d; font-style: italic; }
+#users button:not(:disabled):hover { background: #14305c; } #users button.sel { background: #fff; color: #000; }
+.log { user-select: text; font-size: 22px; line-height: 1.5; overflow-wrap: anywhere; }
+.log .ok { color: #3f3; } .log .info { color: #b0b0b0; } .log .link { color: #ff0; } .log .rule { color: #1cb8ff; letter-spacing: 1px; } .log .title { color: #ff0; font-size: 26px; padding-left: 90px; } .log b { color: #fff; font-weight: normal; } .log .chat b { color: #8cf; }
+.log button { color: #ff0; text-decoration: underline; }
+
+/* planeta */
+.clock { font-size: 28px; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.versus { left: 60px; top: 30px; width: 960px; font: 36px/1.1 'Squada One'; color: #cfe2ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#raceBox { display: flex; justify-content: space-evenly; align-items: stretch; }
+#raceBox button { width: 420px; display: grid; place-items: center; } #raceBox svg { height: 226px; width: 202px; }
+#raceBox button:hover, #raceBox button.sel { background: #14305c; } #raceBox.done button:not(.sel) { opacity: .25; }
+.hint { font-size: 23px; color: #e2e2e2; } #race .hint { left: 100px; top: 664px; width: 1106px; text-align: center; }
+
+/* hangar */
+#bays { inset: 0; pointer-events: none; }
+.bay { position: absolute; left: 0; width: 100%; height: 262px; pointer-events: auto; }
+.bay .side { position: absolute; left: 52px; top: 0; height: 262px; }
+.bay .frame { position: absolute; left: 100px; top: 0; width: 1106px; height: 262px; overflow: clip; }
+.bay .in { position: absolute; inset: 13px; --ink: #fff; background: linear-gradient(color-mix(in srgb, var(--panel) 55%, #06101f), color-mix(in srgb, var(--panel) 28%, #06101f)); overflow: hidden; }
+.lamp { position: absolute; left: 1222px; top: 115px; width: 32px; height: 32px; border-radius: 50%; border: 4px solid #1b3a66; background: #0a1424; } .bay.done .lamp, .bay.now .lamp { background: var(--acc); }
+.classes { display: grid; grid-template-columns: repeat(5, 1fr); height: 100%; }
+.classes button { color: var(--ink); font-size: 18px; line-height: 1.5; } .classes button:hover, .classes button:focus-visible { background: #ffffff38; }
+.classes b { display: block; font: 32px/1 'Squada One'; } .classes svg { width: 98px; height: 98px; margin: 8px 0 2px; }
+.arms { display: grid; grid-template-columns: 1fr 176px 1fr; height: 100%; }
+.arms .set { display: grid; grid-template-columns: repeat(4, 88px); justify-content: center; align-content: center; gap: 13px; }
+.arms .set button { width: 88px; height: 88px; border: 4px solid #000; background: #000; } .arms .set svg { width: 100%; height: 100%; display: block; }
+.arms .set button:hover, .arms .set button:focus-visible { border-color: #fff; } .arms .set button.sel { outline: 5px solid #fff; outline-offset: 0; }
+.mid { background: #000; border: 5px solid #333; text-align: center; color: var(--txt); font: 27px/1 'Squada One'; padding-top: 8px; position: relative; }
+.mid svg { display: block; width: 98px; height: 98px; margin: 4px auto 0; } .mid i { position: absolute; bottom: 8px; width: 44px; height: 44px; background: var(--acc); color: #000; font: 36px/44px 'Squada One'; } .mid i svg { width: 100%; height: 100%; margin: 0; } .mid i:first-of-type { left: 14px; } .mid i:last-of-type { right: 14px; }
+.mid button { font: 18px 'Noto Sans'; color: #ddd; text-decoration: underline; position: absolute; left: 0; right: 0; bottom: 62px; }
+.ok3 { display: grid; grid-template-columns: 200px 1fr 1fr 150px; align-items: center; height: 100%; padding: 0 24px; gap: 20px; color: var(--ink); font-size: 22px; }
+.ok3 b { font: 34px/1 'Squada One'; display: block; } .ok3 > svg { width: 170px; height: 170px; } .ok3 .g { display: flex; align-items: center; gap: 14px; line-height: 1.2; } .ok3 .g svg { width: 88px; height: 88px; border: 4px solid #000; flex: none; } .ok3 button { font: 28px 'Squada One'; background: #000; color: #fff; padding: 10px; } .ok3 button:hover { background: #333; }
+.door { position: absolute; inset: 0; background: linear-gradient(#1a2c4c, #0f1b32); border: 7px solid #091222; box-shadow: inset 0 0 0 7px #2a4a7d, inset 0 0 0 10px #091222; transition: transform .6s ease-in; }
+.door.l { clip-path: polygon(0 0, 38% 0, 60% 100%, 0 100%); } .door.r { clip-path: polygon(38% 0, 100% 0, 100% 100%, 60% 100%); }
+.door.r::before { content: ''; position: absolute; inset: 0; background: var(--acc); clip-path: polygon(38% 0, 40.500% 0, 62.500% 100%, 60% 100%); }
+.door svg { position: absolute; right: 120px; top: 14px; height: 186px; width: 166px; }
+.bay.open .door.l { transform: translateX(-62%); } .bay.open .door.r { transform: translateX(64%); }
+#fleet .hint { left: 100px; top: 904px; width: 780px; min-height: 34px; font-size: 21px; }
+
+/* batalha */
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: none; background: #000; } body.dark #sky { display: block; } #space { inset: 0; width: 1280px; height: 960px; touch-action: none; }
+#turnMenu { transform: scale(var(--mz, 1)); left: 330px; top: 330px; width: 620px; display: none; flex-direction: column; gap: 12px; } #turnMenu.on { display: flex; }
+#turnMenu button { height: 66px; border: 2px solid var(--acc); background: #000c; padding: 5px; }
+#turnMenu span { --c: color-mix(in srgb, var(--acc) 55%, #000); display: grid; place-items: center; height: 100%; font: 34px/1 'Squada One'; color: #fff; background: linear-gradient(90deg, var(--c) 7px, transparent 7px 11px, var(--c) 11px 23px, transparent 23px 27px, var(--c) 27px 45px, transparent 45px 49px, var(--c) 49px calc(100% - 49px), transparent calc(100% - 49px) calc(100% - 45px), var(--c) calc(100% - 45px) calc(100% - 27px), transparent calc(100% - 27px) calc(100% - 23px), var(--c) calc(100% - 23px) calc(100% - 11px), transparent calc(100% - 11px) calc(100% - 7px), var(--c) calc(100% - 7px)); }
+#turnMenu button:disabled { opacity: .35; }
+#turnMenu button:hover span, #turnMenu button:focus-visible span { --c: color-mix(in srgb, var(--acc) 80%, #000); }
+#comm { transform: scale(var(--mz, 1)); transform-origin: 100% 0; right: 24px; top: 110px; width: 400px; height: 440px; display: none; flex-direction: column; background: #000d; border: 2px solid var(--acc); } #comm.on { display: flex; }
+#comm header { font: 28px/44px 'Squada One'; padding: 0 14px; background: var(--acc); color: #000; display: flex; justify-content: space-between; } #comm header button { font-size: 34px; width: 34px; }
+#comm .scroll { flex: 1; height: auto; font-size: 19px; } #comm input { width: 100%; height: 48px; border-top: 2px solid var(--acc); padding: 0 12px; font-size: 20px; user-select: text; }
+#toast { left: 290px; top: max(96px, calc(94px * var(--u, 1) / var(--k, 1))); width: 700px; text-align: center; font-size: 23px; pointer-events: none; opacity: 0; transition: opacity .3s; text-shadow: 0 0 6px #000; } #toast.on { opacity: 1; }
+
+/* defender ou atacar */
+#role { left: 0; right: 0; top: 400px; text-align: center; pointer-events: none; opacity: 0; text-shadow: 0 0 22px #000, 0 0 6px #000; transform-origin: 50% 50%; scale: var(--mz, 1); } #role.on { animation: role 3.4s both; } #role b { display: block; font: 400 84px/1 'Squada One'; color: var(--r); } #role span { font-size: 25px; }
+@keyframes role { 0% { opacity: 0; translate: 0 24px; } 14%, 78% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
+
+/* atualizações: fora do palco, para o texto ficar legível no celular */
+#news { position: fixed; } #news.on { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: clamp(12px, 3vh, 36px) 16px; } #news > * { position: relative; width: min(860px, 100%); }
+#news header { display: flex; align-items: center; gap: 20px; padding-right: 66px; } #news h1 { flex: 1; font-size: clamp(28px, min(6vh, 8.4vw), 56px); } #news header button { font: 26px/1 'Squada One'; min-height: 44px; padding: 8px 26px; background: #0a1830; border: 2px solid #3f8dff; } #news header button:hover { background: #17407f; }
+#news .list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-color: #3f6fb0 #0a1830; padding-right: 8px; user-select: text; }
+#news article { background: #030812e0; border-left: 5px solid #1b3a66; padding: 14px 20px; margin-bottom: 12px; } #news article.top { border-color: #ffb330; }
+#news h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font: 400 27px/1.15 'Squada One'; } #news h2 b { font-weight: 400; color: #7db4ff; } #news .top h2 b { color: #ffb330; } #news h2 i { font: 14px 'Noto Sans'; color: #ffb330; }
+#news ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; } #news li { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: baseline; font-size: 17px; line-height: 1.4; } #news em { font: 16px/1.3 'Squada One'; text-align: center; color: #000; } #news .novo { background: #63d64f; } #news .melhor { background: #6fb0ff; } #news .certo { background: #ffc14d; }
+
+/* fim da batalha */
+#finale { position: fixed; inset: 0; z-index: 18; background: #000; overflow: hidden; transition: opacity .8s ease; } #finale.out { opacity: 0; pointer-events: none; } #finale canvas { display: block; width: 100%; height: 100%; }
+#finale .seal { position: absolute; left: 50%; top: calc(50% - 126px * var(--fk, 1)); width: calc(168px * var(--fk, 1)); translate: -50% -50%; opacity: 0; filter: drop-shadow(0 0 14px #000) drop-shadow(0 0 22px var(--f, #fff)); } #finale .seal svg { display: block; width: 100%; height: auto; }
+#finale .cap { position: absolute; left: 12px; right: 12px; top: calc(50% + 256px * var(--fk, 1)); text-align: center; opacity: 0; text-shadow: 0 0 16px #000, 0 0 5px #000; padding: 10px 0 24px; background: radial-gradient(closest-side, #000c, #0000); } #finale h1 { font-size: clamp(30px, calc(72px * var(--fk, 1)), 84px); color: var(--f, #fff); } #finale p { font-size: clamp(16px, calc(27px * var(--fk, 1)), 30px); margin-top: 8px; }
+#result .fate { font-size: 25px; }
+
+/* resultado */
+#result .frame { padding: 44px 56px; } #result h1 { font-size: 76px; }
+#result .table { display: grid; grid-template-columns: 1fr max-content max-content; gap: 10px 44px; font-size: 24px; margin-top: 28px; } #result .table span:nth-child(-n+3) { color: #b5b5b5; font-size: 20px; } #result .table span:not(:nth-child(3n+1)) { text-align: right; } #result .table span { overflow: hidden; text-overflow: ellipsis; }
+
+#lost { position: absolute; inset: 0; background: #000b; display: none; place-items: center; font-size: 30px; } #lost.on { display: grid; }
+@media (prefers-reduced-motion: reduce) { .door { transition: none; } #hudEnd.go { animation: none; } }
+
+/* som: sempre visível, por cima de tudo */
+#sound { --s: max(34px, calc(52px * var(--k, 1))); position: fixed; right: calc(10px * var(--k, 1)); top: calc(12px * var(--k, 1)); z-index: 30; width: var(--s); height: var(--s); padding: calc(var(--s) * .16); color: #fff; background: #0a1830; border: 2px solid #3f8dff; }
+#sound svg { display: block; width: 100%; height: 100%; } #sound:hover { background: #17407f; } #sound .mute, #sound.off .wave { display: none; } #sound.off .mute { display: inline; } #sound.off { color: #a8a8a8; }
+
+/* abertura */
+#intro { position: fixed; inset: 0; z-index: 20; background: #000; transition: opacity 1.4s ease; } #intro canvas { display: block; width: 100%; height: 100%; } #intro.out { opacity: 0; pointer-events: none; } #intro:not(.go) .skip { display: none; }
+#gate { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 16px; text-align: center; background: radial-gradient(circle at 50% 45%, #14264d, #000 60%); animation: rise .5s; cursor: pointer; } #intro.wait #gate { display: flex; }
+#gate span { width: 110px; height: 110px; animation: hover 1.8s ease-in-out infinite alternate; } #gate svg { width: 100%; height: 100%; } #gate b { font: 400 clamp(25px, 4vh, 36px)/1.1 'Squada One'; }
+#gateGo { font: clamp(28px, 5vh, 44px)/1 'Squada One'; } #intro:not(.back) #gate b, #intro:not(.back) #gateSee { display: none; }
+#intro.back { background: none; } #intro.back.out { transition-duration: .5s; } #intro.back canvas { visibility: hidden; } #intro.back #gate { background: #030812a6; cursor: auto; }
+#intro.back #gateGo { background: #ffb330; color: #000; padding: 16px 48px; clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%); } #intro.back #gateGo:hover, #intro.back #gateGo:focus-visible { background: #ffd27a; outline: none; }
+#gateSee { min-height: 44px; padding: 6px 12px; font-size: 18px; color: #a9c9f5; text-decoration: underline; } #gateSee:hover { color: #fff; }
+@keyframes rise { from { opacity: 0; } } @keyframes hover { from { transform: translateY(7px); } to { transform: translateY(-7px); } }
+#logo, #version { transition: opacity 1.1s ease .3s, translate 1.2s cubic-bezier(.2,.7,.2,1) .2s; } #menu button { transition: transform .18s, opacity .8s ease var(--d), translate 1s cubic-bezier(.2,.7,.2,1) var(--d); --d: .35s; } #menu button:nth-child(2) { --d: .45s; } #menu button:nth-child(3) { --d: .55s; } #menu button:nth-child(4) { --d: .65s; } #menu button:nth-child(5) { --d: .75s; }
+body.opening #logo, body.opening #version, body.opening #menu button { opacity: 0; } body.opening #logo { translate: 0 30px; } body.opening #menu button { translate: -70px 0; } body.opening #menu { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { #logo, #version, #menu button, #menu button::after { transition: none !important; } #gate span { animation: none; } }
+
+#users button.sel:hover:not(:disabled) { background: #fff; color: #000; }
+.mid i svg { border: 2px solid var(--acc); background: #000; }
+
+/* volume */
+#vol { position: fixed; z-index: 31; right: 10px; top: calc(20px * var(--k, 1) + max(34px, 52px * var(--k, 1))); width: 300px; max-width: calc(100vw - 20px); padding: 16px 18px; background: #0a1830; border: 2px solid #3f8dff; display: none; flex-direction: column; gap: 14px; font-size: 18px; } #vol.on { display: flex; }
+#vol label { display: grid; grid-template-columns: 66px 1fr 50px; align-items: center; gap: 10px; } #vol output { text-align: right; } #vol input { accent-color: #4f9dff; width: 100%; height: 24px; margin: 0; } #vol button { font: 24px/1 'Squada One'; background: #17407f; padding: 10px; } #vol button:hover { background: #2560b8; }
+
+/* HUD da batalha: fica fora do mapa, em volta dele */
+#hud { display: none; position: fixed; inset: 0; z-index: 5; pointer-events: none; color: #fff; } #hud.on { display: block; }
+#hud > * { position: absolute; } #hud button { pointer-events: auto; }
+#hud .fleet { width: 184px; } #hud .fleet.me { left: 8px; top: 10px; transform: scale(var(--u)); transform-origin: 0 0; } #hud .fleet.foe { right: 8px; bottom: 10px; transform: scale(var(--u)); transform-origin: 100% 100%; }
+#hud .fleet b { display: block; font: 25px/1.1 'Squada One'; color: var(--t); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #hud .foe b { text-align: right; }
+#hud .ship { display: grid; grid-template-columns: 38px 1fr 42px; align-items: center; gap: 8px; width: 100%; margin-top: 5px; padding: 2px; border: 1px solid transparent; font-size: 17px; color: var(--t); text-align: right; } #hud .ship svg { width: 38px; height: 38px; display: block; }
+#hud .ship i { height: 10px; background: #333; } #hud .ship u { display: block; height: 100%; background: var(--c); transition: width .3s; }
+#hud button.ship:hover:not(:disabled) { background: #ffffff1c; } #hud .ship.sel { border-color: #fff; } #hud .ship.dead { opacity: .3; filter: grayscale(1); } #hud .ship.done svg { filter: drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 2px #fff); }
+#hud .time { left: 50%; top: 0; width: 164px; height: 86px; margin-left: -82px; transform: scale(var(--u)); transform-origin: 50% 0; text-align: center; } #hud .time svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .88; overflow: visible; }
+#battleClock { position: relative; font: 42px/46px 'Squada One'; font-variant-numeric: tabular-nums; } #battleClock.word { font-size: 28px; color: #cfcfcf; } #battleClock.low { color: #ff5a4a; } #roundNo { position: relative; font-size: 14px; line-height: 20px; }
+#hud .acts { left: 8px; bottom: 10px; width: 184px; display: flex; flex-direction: column; gap: 8px; transform: scale(var(--u)); transform-origin: 0 100%; }
+#hud .acts button { font: 24px/1 'Squada One'; min-height: 44px; border: 2px solid var(--acc); background: color-mix(in srgb, var(--acc) 50%, #000); padding: 4px 6px; } #hud .acts button:hover:not(:disabled) { background: color-mix(in srgb, var(--acc) 75%, #000); } #hud .acts #openMenu { background: #111; } #hud .acts button:disabled { border-color: #555; background: #222; color: #aaa; }
+#hudEnd { white-space: normal; } #hudEnd.go { animation: beat .8s infinite alternate; } @keyframes beat { from { box-shadow: 0 0 0 0 #fff; } to { box-shadow: 0 0 0 3px #fff; } }
+#hud.stack .time { left: max(50%, calc(380px * var(--u))); }
+#hud.stack .fleet { width: auto; } #hud.stack .ships { display: flex; gap: 6px; } #hud.stack .foe .ships { justify-content: flex-end; } #hud.stack .ship { width: 88px; margin-top: 2px; grid-template: 'a c' 22px 'a b' 12px / 36px 1fr; gap: 2px 6px; text-align: left; } #hud.stack .ship svg { grid-area: a; width: 36px; height: 36px; } #hud.stack .ship i { grid-area: b; height: 8px; } #hud.stack .ship span { grid-area: c; font-size: 15px; }
+#hud.stack .fleet b { max-width: 270px; font-size: 21px; } #hud.stack .acts { flex-direction: row; width: 290px; } #hud.stack #openMenu { width: 76px; } #hud.stack #hudEnd { flex: 1; font-size: 22px; } #hud.stack .acts { bottom: 18px; }
+#battleHint { display: none; position: fixed; z-index: 4; left: var(--hintx, 0); right: var(--hintx, 0); bottom: var(--hint, 6px); text-align: center; font-size: clamp(13px, calc(18px * var(--u, 1)), 21px); line-height: 1.3; color: #dcdcdc; pointer-events: none; text-shadow: 0 0 5px #000, 0 0 5px #000, 0 0 5px #000; } body.dark #battleHint { display: block; }
+
+/* como jogar */
+#howTitle { left: 76px; top: 66px; } #howArt { left: 76px; top: 150px; width: 740px; height: 544px; } #howCanvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+#howText { left: 846px; top: 150px; width: 370px; height: 544px; padding: 34px 30px; } #howText h1 { font-size: 46px; } #howText .text { font-size: 24px; line-height: 1.45; } #howText .tip { color: #ffd23f; }
+#btnTrain { position: absolute; left: 32px; right: 32px; bottom: 34px; height: 84px; background: #ffd23f; color: #000; font: 38px 'Squada One'; } #btnTrain:hover { background: #ffe27d; }
+#howNav { left: 62px; top: 724px; width: 768px; display: flex; justify-content: center; gap: 10px; } #howNav button { width: 56px; height: 58px; border: 5px solid #1b3a66; background: #030812; color: #b9cdea; font: 34px/1 'Squada One'; } #howNav .w { width: 160px; } #howNav .t { border-color: #ffd23f; color: #ffd23f; } #howNav button:hover { background: #14305c; color: #fff; } #howNav .on, #howNav .on:hover { background: #fff; color: #000; } #howNav .t.on { background: #ffd23f; }
+#howPrev { left: 76px; top: 816px; width: 240px; } #howNext { left: 576px; top: 816px; width: 240px; } #howMenu { left: 966px; top: 694px; width: 250px; }
+#howSummary { display: none; inset: 0; pointer-events: none; } #howto.sum #howSummary { display: block; } #howto.sum #howArt, #howto.sum #howText { display: none; }
+#howto.sum #howTitle { left: 62px; top: 30px; font-size: 54px; } #howto.sum #howNav { top: 786px; } #howto.sum #howPrev { left: 62px; top: 868px; } #howto.sum #howNext { left: 582px; top: 868px; } #howto.sum #howMenu { left: 968px; top: 768px; }
+#howSummary > * { position: absolute; left: 62px; } #howSummary .ships { top: 104px; width: 1156px; height: 280px; display: grid; grid-template-columns: repeat(5, 1fr); } #howSummary h2 { font: 25px/1.05 'Squada One'; white-space: nowrap; }
+#howSummary .ships > div { padding: 10px 16px 6px; border-right: 2px solid #1b3a66; } #howSummary .ships > div:last-child { border: 0; } #howSummary .ships h2 { font-size: 30px; line-height: 1.1; text-align: center; } #howSummary .ships svg { display: block; width: 98px; height: 98px; margin: 4px auto 6px; } #howSummary .ships p { display: flex; justify-content: space-between; font-size: 18px; color: #c9c9c9; } #howSummary .ships span { color: #fff; }
+#howSummary .bar { height: 9px; background: #333; margin: 2px 0 7px; } #howSummary .bar i { display: block; height: 100%; background: #35c7e8; } #howSummary .bar.e i { background: #2f7bff; }
+#howSummary .gears { top: 396px; width: 1156px; height: 372px; display: grid; grid-template: 1fr 1fr / repeat(4, 1fr); } #howSummary .gears > div { display: flex; gap: 12px; padding: 12px 8px 6px 10px; min-width: 0; } #howSummary .gears svg { width: 70px; height: 70px; flex: none; border: 3px solid #555; } #howSummary .gears p { font-size: 17px; line-height: 1.3; } #howSummary .gears b { font: 29px/1.1 'Squada One'; } #howSummary .dm { color: #ff8a5c; } #howSummary .df { color: #7db4ff; } #howSummary .u { color: #d5d5d5; } #howSummary .rc { color: #ffd23f; }
+#howSummary .note { left: 850px; top: 846px; width: 368px; font-size: 20px; line-height: 1.35; color: #eee; }
+
+/* treino */
+#guide { display: none; position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; } #guide.on { display: block; }
+#guide .hole { position: absolute; border: 4px solid #ffd23f; } #guide .hole.no { animation: nope .45s; } @keyframes nope { 25%, 75% { border-color: #fff; border-width: 11px; } 50% { border-width: 4px; } }
+#guide .say { position: absolute; width: min(430px, calc(100vw - 16px)); padding: 16px 20px; background: #16191f; border: 3px solid #ffd23f; font-size: clamp(14px, 1.3vw, 19px); line-height: 1.4; } #guide .say b { display: block; font: clamp(22px, 2.2vw, 32px)/1.1 'Squada One'; margin-bottom: 5px; }
+#guide .steps { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 14px; color: #c9c9c9; } #guide .steps i { width: 26px; height: 7px; background: #555; } #guide .steps i.on { background: #ffd23f; } #guide .count { margin-left: 8px; white-space: nowrap; }
+#leaveTrain { position: absolute; pointer-events: auto; right: calc(24px + max(34px, 52px * var(--k, 1))); top: calc(12px * var(--k, 1)); height: max(34px, calc(52px * var(--k, 1))); padding: 0 16px; background: #222; border: 2px solid #8a8a8a; font: clamp(17px, 1.6vw, 24px)/1 'Squada One'; } #leaveTrain:hover { background: #444; }
+body.training #openMenu { display: none; }
+@media (max-height: 480px) { #guide .say { width: 300px; padding: 9px 13px; } #guide .steps { margin-top: 6px; } #guide .steps i { width: 16px; } }
+#trained .frame { padding: 44px 56px; } #trained h1 { font-size: 70px; } #trained .lead { font-size: 25px; margin-top: 16px; } #trained ul { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 14px; font-size: 25px; } #trained li { padding-left: 46px; position: relative; } #trained li::before { content: ''; position: absolute; left: 6px; top: 16px; width: 20px; height: 4px; background: #888; } #trained li.yes::before { left: 10px; top: 4px; width: 11px; height: 20px; background: none; border: solid #35e04a; border-width: 0 5px 5px 0; transform: rotate(40deg); } #trained .next { font-size: 23px; color: #ffd23f; margin-top: 34px; }
+@media (prefers-reduced-motion: reduce) { #guide .hole.no { animation: none; } }
+@media (max-width: 600px) { #leaveTrain { right: 10px; top: 58px; } }
+
+/* situação de cada comandante na sala */
+#users button { display: flex; align-items: center; gap: 8px; } #users .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } #users .st { flex: none; font-size: 15px; font-style: normal; color: #6fdc7c; } #users .bot .st { color: #a8a860; } #users .sel .st { color: #333; }
+#users .busy { font-style: normal; cursor: not-allowed; } #users .busy .st { background: #a81616; color: #fff; padding: 1px 7px; }
+
+/* história */
+#story { position: fixed; inset: 0; z-index: 19; background: #000; overflow: hidden; transition: opacity 1.6s ease; } #story.out { opacity: 0; pointer-events: none; } #story > * { position: absolute; inset: 0; } #story canvas { width: 100%; height: 100%; display: block; }
+#story .shade { background: radial-gradient(ellipse 70% 90% at 50% 70%, #000b, #0006 60%, #0003); }
+#story .lens { perspective: 44vh; perspective-origin: 50% 12%; overflow: hidden; -webkit-mask-image: linear-gradient(#0000 14%, #000 44%); mask-image: linear-gradient(#0000 14%, #000 44%); }
+#story .crawl { position: absolute; left: 50%; bottom: 0; width: min(92%, 1100px); margin-left: calc(min(92%, 1100px) / -2); height: 100%; transform-origin: 50% 100%; transform: rotateX(21deg); }
+#story .words { position: absolute; left: 0; right: 0; top: 100%; text-align: center; color: #d6e8ff; font-size: clamp(19px, min(3.5vw, 5.4vh), 46px); line-height: 1.42; will-change: transform; text-shadow: 0 0 18px #2f7bff66; }
+#story h1 { font: 400 2.5em/1 'Squada One'; letter-spacing: .04em; color: #fff; } #story h2 { font: 400 1.25em/1.15 'Squada One'; color: #7db4ff; margin: .35em 0 1.5em; } #story .words p { margin-bottom: 1.25em; } #story .words b { font: 400 1.16em 'Squada One'; letter-spacing: .03em; }
+#story .row { display: flex; justify-content: center; gap: 5%; margin-bottom: 1.5em; } #story .row svg { width: 17%; }
+#story .mark { inset: auto; left: 50%; top: 50%; width: min(76%, 900px, 150vh); transform: translate(-50%, -50%); opacity: 0; } #story .mark svg { display: block; width: 100%; }
+#story .last { display: grid; place-items: center; opacity: 0; text-align: center; padding: 0 6%; font: clamp(30px, 5.6vw, 76px)/1.1 'Squada One'; text-shadow: 0 0 26px #2f7bff, 0 0 8px #000; }
+.skip { position: absolute; right: 14px; bottom: 14px; min-height: 44px; padding: 8px 20px; font: 24px/1 'Squada One'; color: #fff; background: #0a1830d9; border: 2px solid #3f8dff; } .skip:hover { background: #17407f; }
+#story .skip { inset: auto 14px 14px auto; }
+#story.calm .lens { perspective: none; overflow-y: auto; -webkit-mask-image: none; mask-image: none; } #story.calm .crawl { transform: none; position: relative; left: 0; margin: 0 auto; height: auto; padding: 60px 0; } #story.calm .words { position: static; font-size: clamp(18px, 2.4vw, 28px); }
